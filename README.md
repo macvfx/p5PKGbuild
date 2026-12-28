@@ -62,11 +62,12 @@ When the `.pkg` is installed on a target Mac, the following happens in order:
 
 ## Quarantine Handling
 
-A downloaded `.tgz` carries the `com.apple.quarantine` flag. If that flag reaches the target Mac, `tar` copies it onto every extracted file and Gatekeeper blocks the P5 binaries as malware. It is removed at three points:
+A downloaded `.tgz` carries the `com.apple.quarantine` flag. If that flag reaches the target Mac, `tar` copies it onto every extracted file and Gatekeeper blocks the P5 binaries as malware. It is removed at two points:
 
 1. `build-pkg.sh` clears the flag on the source `.tgz`, copies it without extended attributes, strips the staging tree (`xattr -cr`) and aborts if any quarantine flag remains.
 2. `postinstall` clears the flag on the archive in `/private/tmp` before extracting.
-3. `postinstall` runs `xattr -dr com.apple.quarantine /usr/local/aw` after extracting, which also repairs an earlier quarantined install.
+
+`postinstall` deliberately does not sweep `/usr/local/aw` recursively: on a server with a large index that walk can take long enough to look like a hung install. To repair files left quarantined by an older package, run `sudo xattr -dr com.apple.quarantine /usr/local/aw/bin` (or the affected folder) by hand.
 
 ## Version Numbering
 
