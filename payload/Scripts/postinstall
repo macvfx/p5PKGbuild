@@ -78,11 +78,6 @@ fi
 log "Extracting $installer_path into $INSTALL_DIR"
 tar xzf "$installer_path"
 
-# Belt and braces: remove any quarantine flag from the installed files
-# (also repairs files left quarantined by an earlier install)
-log "Removing com.apple.quarantine from $INSTALL_DIR"
-/usr/bin/xattr -dr com.apple.quarantine "$INSTALL_DIR" 2>/dev/null || true
-
 # Start server, fail script if this fails
 if [ -x "./start-server" ]; then
     log "Starting server"
